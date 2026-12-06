@@ -1,9 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using TravelPlaces11.Services.Contracts;
 using TravelPlaces11.Services.DTOs.Places;
 using TravelPlaces11.Services.DTOs.Lookups;
 using TravelPlaces11.ViewModels.Places;
+using AutoMapper;
 
 namespace TravelPlaces11.Controllers
 {
@@ -11,11 +12,16 @@ namespace TravelPlaces11.Controllers
     {
         private readonly IPlaceService _placeService;
         private readonly ILookupService _lookupService;
+        private readonly IMapper _mapper;
 
-        public PlaceController(IPlaceService placeService, ILookupService lookupService)
+        public PlaceController(
+            IPlaceService placeService,
+            ILookupService lookupService,
+            IMapper mapper)
         {
             _placeService = placeService;
             _lookupService = lookupService;
+            _mapper = mapper;
         }
 
         public async Task<IActionResult> Index(string? searchName, int? placeTypeId)
@@ -73,14 +79,19 @@ namespace TravelPlaces11.Controllers
                 return View(model);
             }
 
-            await _placeService.CreateAsync(new CreatePlaceDto
+            if (await _placeService.PlaceExistsAsync(model.Name, model.AreaId!.Value))
             {
-                Name = model.Name,
-                AreaId = model.AreaId!.Value,
-                PlaceTypeId = model.PlaceTypeId!.Value,
-                Fee = model.Fee!.Value,
-                Description = model.Description
-            });
+                ModelState.AddModelError(
+                    nameof(model.Name),
+                    "В тази област вече има място с това име.");
+
+                await FillCreateLists(model);
+                return View(model);
+            }
+
+            var dto = _mapper.Map<CreatePlaceDto>(model);
+
+            await _placeService.CreateAsync(dto);
 
             return RedirectToAction(nameof(Index));
         }
@@ -101,15 +112,9 @@ namespace TravelPlaces11.Controllers
                 return View(nameof(Details), new PlaceDetailsViewModel { Place = place, NewReview = model });
             }
 
-            var added = await _placeService.AddReviewAsync(new CreateReviewDto
-            {
-                TravelPlaceId = model.TravelPlaceId,
-                VisitorName = model.VisitorName,
-                VisitorEmail = model.VisitorEmail,
-                Rating = model.Rating,
-                Comment = model.Comment,
-                VisitDate = model.VisitDate!.Value
-            });
+            var dto = _mapper.Map<CreateReviewDto>(model);
+
+            var added = await _placeService.AddReviewAsync(dto);
 
             if (!added)
             {
@@ -118,7 +123,7 @@ namespace TravelPlaces11.Controllers
 
             return RedirectToAction(nameof(Details), new { id = model.TravelPlaceId });
         }
-
+        [HttpPost]
         private async Task FillCreateLists(CreatePlaceViewModel model)
         {
             model.Areas = ToSelectList(await _lookupService.GetAreasAsync());
