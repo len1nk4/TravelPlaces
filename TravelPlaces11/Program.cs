@@ -1,9 +1,10 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using TravelPLaces11.Data;
+using System.Globalization;
 using TravelPlaces11.Services;
 using TravelPlaces11.Services.Contracts;
+using TravelPLaces11.Data;
 
 namespace TravelPlaces11.Web
 {
@@ -16,30 +17,32 @@ namespace TravelPlaces11.Web
             builder.Services.AddDbContext<TravelPlaces11DbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            });
+            builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
             builder.Services.AddScoped<IPlaceService, PlaceService>();
             builder.Services.AddScoped<ILookupService, LookupService>();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
-                app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                app.UseExceptionHandler("/Home/Error"); 
                 app.UseHsts();
+               
             }
             else
             {
-                // Добавяме демо данни само в режим Development
+                
                 using var scope = app.Services.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<TravelPlaces11DbContext>();
 
                 DemoData.Seed(db);
             }
 
-            // Десетичните числа (входна такса) винаги се въвеждат с точка, напр. 10.50
+            
             var culture = CultureInfo.InvariantCulture;
             app.UseRequestLocalization(new RequestLocalizationOptions
             {
