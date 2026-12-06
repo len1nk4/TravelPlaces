@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using TravelPlaces11.Validation.PlaceValidations;
 
 namespace TravelPlaces11.ViewModels.Places
 {
@@ -22,6 +23,7 @@ namespace TravelPlaces11.ViewModels.Places
         [Display(Name = "Входна такса (лв.)")]
         [Required(ErrorMessage = "Въведете входна такса (0, ако е безплатно).")]
         [Range(0, 10000, ErrorMessage = "Входната такса не може да е отрицателна.")]
+        [MaxDecimalPlaces(2)]
         public decimal? Fee { get; set; }
 
         [Display(Name = "Описание")]
