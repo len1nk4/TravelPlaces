@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TravelPLaces.Data\TravelPLaces11.Data.csproj" />
     <ProjectReference Include="..\TravelPlaces11.Services\TravelPlaces11.Services.csproj" />
+	<PackageReference Include="AutoMapper" Version="17.0.0" />
   </ItemGroup>
 
 </Project>
