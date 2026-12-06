@@ -124,5 +124,13 @@ namespace TravelPlaces11.Services
             await _context.SaveChangesAsync();
             return true;
         }
+
+        public Task<bool> PlaceExistsAsync(string name, int areaId)
+        {
+            var trimmed = name.Trim();
+
+            return _context.TravelPlaces
+                .AnyAsync(p => p.Name == trimmed && p.AreaId == areaId);
+        }
     }
 }

@@ -11,5 +11,7 @@ namespace TravelPlaces11.Services.Contracts
         Task CreateAsync(CreatePlaceDto dto);
 
         Task<bool> AddReviewAsync(CreateReviewDto dto);
+
+        Task<bool> PlaceExistsAsync(string name, int areaId);
     }
 }
