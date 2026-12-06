@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using TravelPlaces11.Validation.PlaceValidations;
+using TravelPlaces11.Validation.PlaceValidations;
 
 namespace TravelPlaces11.ViewModels.Places
 {
@@ -29,6 +30,12 @@ namespace TravelPlaces11.ViewModels.Places
         [Display(Name = "Описание")]
         [StringLength(1000, ErrorMessage = "Описанието може да е най-много {1} символа.")]
         public string? Description { get; set; }
+
+        [Display(Name = "Дата на посещение")]
+        [Required(ErrorMessage = "Датата е задължителна.")]
+        [DataType(DataType.Date)]
+        [NotFutureDate(2000)]
+        public DateTime? VisitDate { get; set; }
 
         [ValidateNever]
         public List<SelectListItem> Areas { get; set; } = new List<SelectListItem>();
