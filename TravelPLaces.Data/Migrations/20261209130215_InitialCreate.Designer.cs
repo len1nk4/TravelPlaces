@@ -12,8 +12,8 @@ using TravelPLaces11.Data;
 namespace TravelPLaces11.Data.Migrations
 {
     [DbContext(typeof(TravelPlaces11DbContext))]
-    [Migration("20261120155205_AddPlaceTypesVisitorsReviews")]
-    partial class AddPlaceTypesVisitorsReviews
+    [Migration("20261209130215_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
